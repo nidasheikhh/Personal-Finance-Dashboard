@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance and Budget Management Dashboard</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    padding:20px;
+    background:linear-gradient(-45deg,#1A2980,#26D0CE,#6A11CB,#2575FC);
+    background-size:400% 400%;
+    animation:gradient 10s ease infinite;
+    color:white;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    position:relative;
+    margin-bottom:20px;
+}
+
+.clock{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:white;
+    color:#333;
+    padding:10px 18px;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.banner{
+    margin-top:15px;
+    background:rgba(255,255,255,0.15);
+    padding:15px;
+    border-radius:15px;
+    animation:fade 3s infinite alternate;
+}
+
+@keyframes fade{
+    from{transform:scale(1);}
+    to{transform:scale(1.03);}
+}
+
+.quote{
+    margin-top:15px;
+    background:#ffffff22;
+    padding:10px;
+    border-radius:10px;
+    font-style:italic;
+}
+
+.form-box,.table-box,.chart-box,.budget-box{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    margin:10px 0;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:translateY(-4px);
+}
+
+.add{background:#28a745;}
+.update{background:#ff9800;}
+.delete{background:#e53935;}
+.clear{background:#6c757d;}
+.report{background:#673ab7;}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-top:25px;
+}
+
+.card{
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.income{background:#2ecc71;}
+.expense{background:#e74c3c;}
+.saving{background:#3498db;}
+.budget{background:#9b59b6;}
+
+.card i{
+    font-size:35px;
+    margin-bottom:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#00000055;
+}
+
+tr:nth-child(even){
+    background:#ffffff11;
+}
+
+tr:hover{
+    background:#ffffff22;
+}
+
+.progress{
+    width:100%;
+    background:#ddd;
+    border-radius:30px;
+    overflow:hidden;
+    height:25px;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:green;
+    transition:1s;
+}
+
+.search-box{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:10px;
+}
+
+.chart-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+    gap:20px;
+    margin-top:20px;
+}
+
+canvas{
+    background:white;
+    border-radius:10px;
+    padding:10px;
+}
+
+@media(max-width:768px){
+.clock{
+position:static;
+margin-top:15px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>Name: Nida Sheikh</h1>
+<h2>USN: CS25D020</h2>
+
+<div class="clock" id="clock"></div>
+
+<div class="banner">
+<h2>Welcome to Your Personal Finance Dashboard</h2>
+</div>
+
+<div class="quote" id="quote"></div>
+</div>
+
+<!-- Form -->
+<div class="form-box">
+
+<h2>Add Transaction</h2>
+
+<input type="text" id="title" placeholder="Transaction Title">
+
+<input type="number" id="amount" placeholder="Amount">
+
+<select id="type">
+<option value="">Select Type</option>
+<option>Income</option>
+<option>Expense</option>
+</select>
+
+<select id="category">
+<option value="">Select Category</option>
+<option>Food</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Bills</option>
+<option>Salary</option>
+<option>Freelancing</option>
+<option>Health</option>
+<option>Entertainment</option>
+<option>Education</option>
+<option>Others</option>
+</select>
+
+<input type="date" id="date">
+
+<textarea id="description" placeholder="Description"></textarea>
+
+<input type="number" id="budgetInput" placeholder="Monthly Budget">
+
+<div class="buttons">
+<button class="add" onclick="addTransaction()">Add Transaction</button>
+<button class="clear" onclick="clearRecords()">Clear All</button>
+<button class="report" onclick="generateReport()">Generate Report</button>
+</div>
+
+</div>
+
+<!-- Summary Cards -->
+<div class="cards">
+
+<div class="card income">
+<i class="fas fa-wallet"></i>
+<h3>Total Income</h3>
+<h2 id="income">0</h2>
+</div>
+
+<div class="card expense">
+<i class="fas fa-money-bill-wave"></i>
+<h3>Total Expense</h3>
+<h2 id="expense">0</h2>
+</div>
+
+<div class="card saving">
+<i class="fas fa-piggy-bank"></i>
+<h3>Total Savings</h3>
+<h2 id="saving">0</h2>
+</div>
+
+<div class="card budget">
+<i class="fas fa-chart-line"></i>
+<h3>Remaining Budget</h3>
+<h2 id="remaining">0</h2>
+</div>
+
+</div>
+
+<!-- Budget -->
+<div class="budget-box">
+<h2>Budget Utilization</h2><br>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<br>
+<p id="budgetText"></p>
+
+</div>
+
+<!-- Search -->
+<div class="table-box">
+
+<div class="search-box">
+<input type="text" id="searchName"
+placeholder="Search by Name" onkeyup="displayData()">
+
+<input type="text" id="searchCategory"
+placeholder="Search by Category" onkeyup="displayData()">
+
+<input type="date" id="searchDate"
+onchange="displayData()">
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Sl No</th>
+<th>Date</th>
+<th>Title</th>
+<th>Category</th>
+<th>Type</th>
+<th>Amount</th>
+<th>Description</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<!-- Charts -->
+<div class="chart-container">
+
+<div class="chart-box">
+<canvas id="barChart"></canvas>
+</div>
+
+<div class="chart-box">
+<canvas id="pieChart"></canvas>
+</div>
+
+<div class="chart-box">
+<canvas id="lineChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let transactions =
+JSON.parse(localStorage.getItem("transactions")) || [];
+
+let quotes = [
+"Save before you spend.",
+"Budgeting is telling your money where to go.",
+"Do not save what is left after spending.",
+"Small savings today create wealth tomorrow."
+];
+
+setInterval(()=>{
+document.getElementById("clock").innerHTML =
+new Date().toLocaleTimeString();
+},1000);
+
+setInterval(()=>{
+document.getElementById("quote").innerHTML =
+quotes[Math.floor(Math.random()*quotes.length)];
+},4000);
+
+function addTransaction(){
+
+let title=document.getElementById("title").value.trim();
+let amount=Number(document.getElementById("amount").value);
+let type=document.getElementById("type").value;
+let category=document.getElementById("category").value;
+let date=document.getElementById("date").value;
+let description=document.getElementById("description").value.trim();
+let budget=Number(document.getElementById("budgetInput").value);
+
+if(title=="" || type=="" || category=="" ||
+date=="" || description==""){
+alert("No field should be blank");
+return;
+}
+else if(!/^[A-Za-z ]+$/.test(title)){
+alert("Title should contain only alphabets");
+return;
+}
+else if(amount<=0){
+alert("Amount should be greater than zero");
+return;
+}
+else if(budget<=0){
+alert("Budget should be greater than zero");
+return;
+}
+
+transactions.push({
+title,amount,type,category,date,description
+});
+
+localStorage.setItem("transactions",
+JSON.stringify(transactions));
+
+localStorage.setItem("budget",budget);
+
+alert("Transaction Added Successfully");
+
+document.querySelectorAll("input,textarea").forEach(x=>x.value="");
+
+displayData();
+}
+
+function deleteRow(index){
+transactions.splice(index,1);
+
+localStorage.setItem("transactions",
+JSON.stringify(transactions));
+
+alert("Record Deleted");
+
+displayData();
+}
+
+function clearRecords(){
+
+if(confirm("Delete all records?")){
+
+transactions=[];
+
+localStorage.removeItem("transactions");
+
+displayData();
+}
+}
+
+function displayData(){
+
+let body="";
+
+let searchName=
+document.getElementById("searchName").value.toLowerCase();
+
+let searchCategory=
+document.getElementById("searchCategory").value.toLowerCase();
+
+let searchDate=
+document.getElementById("searchDate").value;
+
+let filtered=transactions.filter(t=>
+t.title.toLowerCase().includes(searchName) &&
+t.category.toLowerCase().includes(searchCategory) &&
+t.date.includes(searchDate)
+);
+
+filtered.forEach((t,index)=>{
+
+body+=`
+<tr>
+<td>${index+1}</td>
+<td>${t.date}</td>
+<td>${t.title}</td>
+<td>${t.category}</td>
+<td>${t.type}</td>
+<td>₹${t.amount}</td>
+<td>${t.description}</td>
+<td>
+<button class="delete"
+onclick="deleteRow(${index})">Delete</button>
+</td>
+</tr>`;
+});
+
+document.getElementById("tableBody").innerHTML=body;
+
+updateSummary();
+}
+
+function updateSummary(){
+
+let income=0;
+let expense=0;
+
+transactions.forEach(t=>{
+if(t.type=="Income")
+income+=t.amount;
+else
+expense+=t.amount;
+});
+
+let saving=income-expense;
+
+let budget=
+Number(localStorage.getItem("budget")) || 0;
+
+document.getElementById("income").innerHTML="₹"+income;
+document.getElementById("expense").innerHTML="₹"+expense;
+document.getElementById("saving").innerHTML="₹"+saving;
+document.getElementById("remaining").innerHTML="₹"+(budget-expense);
+
+let percent=(expense/budget)*100 || 0;
+
+document.getElementById("progressBar").style.width=
+Math.min(percent,100)+"%";
+
+if(percent<50)
+document.getElementById("progressBar").style.background="green";
+else if(percent<80)
+document.getElementById("progressBar").style.background="orange";
+else
+document.getElementById("progressBar").style.background="red";
+
+document.getElementById("budgetText").innerHTML=
+"Budget Utilization: "+percent.toFixed(2)+"%";
+
+if(expense>budget)
+document.getElementById("budgetText").innerHTML +=
+"<br><b style='color:red'>Warning! You have exceeded your monthly budget.</b>";
+
+drawCharts(income,expense);
+}
+
+let chart1,chart2,chart3;
+
+function drawCharts(income,expense){
+
+if(chart1) chart1.destroy();
+if(chart2) chart2.destroy();
+if(chart3) chart3.destroy();
+
+chart1=new Chart(barChart,{
+type:'bar',
+data:{
+labels:['Income','Expense'],
+datasets:[{
+label:'Finance',
+data:[income,expense],
+backgroundColor:['green','red']
+}]
+}
+});
+
+let categories={};
+
+transactions.forEach(t=>{
+if(t.type=="Expense"){
+categories[t.category]=(categories[t.category]||0)+t.amount;
+}
+});
+
+chart2=new Chart(pieChart,{
+type:'pie',
+data:{
+labels:Object.keys(categories),
+datasets:[{
+data:Object.values(categories)
+}]
+}
+});
+
+chart3=new Chart(lineChart,{
+type:'line',
+data:{
+labels:['Savings'],
+datasets:[{
+label:'Savings',
+data:[income-expense],
+borderColor:'blue',
+fill:false
+}]
+}
+});
+}
+
+function generateReport(){
+
+let report=
+`Total Income : ${income.innerText}
+Total Expense : ${expense.innerText}
+Total Savings : ${saving.innerText}
+Transactions : ${transactions.length}`;
+
+alert(report);
+
+localStorage.setItem("report",report);
+
+window.print();
+}
+
+displayData();
+
+</script>
+
+</body>
+</html>
